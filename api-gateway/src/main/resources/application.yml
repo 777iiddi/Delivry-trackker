@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/auth/**
+        - id: colis-service
+          uri: lb://COLIS-SERVICE
+          predicates:
+            - Path=/colis/**
+          filters:
+            - AuthenticationFilter
+            - StripPrefix=1
+        - id: livraison-service
+          uri: lb://LIVRAISON-SERVICE
+          predicates:
+            - Path=/livraisons/**
+          filters:
+            - AuthenticationFilter
+            - StripPrefix=1
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
